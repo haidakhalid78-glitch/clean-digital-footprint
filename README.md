@@ -1,49 +1,39 @@
-# Agent de clipping autonome — 0 dirham
+# Clean Footprint — Privacy Request Drafting Assistant
 
-Un agent qui analyse un transcript de vidéo longue et te propose automatiquement
-les meilleurs clips à découper (titre, hook, hashtags, timecodes) — pour
-alimenter ton activité de clipping (Whop, Vyro, FindClout...).
+A small privacy-rights helper that prepares draft personal-data deletion requests and stores a local/GitHub Actions report for review.
 
-## Ce que fait l'agent, honnêtement
+## What the current code does
 
-✅ Automatique et gratuit :
-- Repérer les meilleurs passages "clippables" dans un long texte
-- Générer titres, hooks, descriptions, hashtags pour chaque clip
-- Tourner tout seul 2x/jour via GitHub Actions
-- **Ne jamais retraiter deux fois le même transcript** (vérifié par hash de contenu, pas juste par nom de fichier)
-- **Découper automatiquement le fichier vidéo** en clips séparés avec ffmpeg — *si* tu fournis un transcript horodaté (voir plus bas)
+- Generates a draft deletion request for a small, hard-coded list of services.
+- Uses Gemini when `GEMINI_API_KEY` is configured; otherwise it can generate a basic template.
+- Saves the generated drafts and status information in `state/cleaning_report.json`.
+- The web page is a landing/demo page; it is not a verified data broker search engine and does not prove that any data has been deleted.
 
-❌ Pas automatique (nécessite ton clic, comme convenu) :
-- Télécharger/fournir la vidéo source (droits d'auteur — c'est à toi de l'avoir légalement, ex. via les campagnes sponsors Whop)
-- Fournir un transcript horodaté si tu veux la découpe automatique (sinon, découpe manuelle avec la durée estimée donnée)
-- Publier sur les plateformes (comptes/API tiers, à connecter séparément)
+## Safety changes
 
-## Mise en route (10 minutes, 0 dirham)
+- Scheduled runs are disabled; the workflow is manual-only.
+- Sending is disabled unless `CONFIRM_SEND_REQUESTS=YES` is explicitly configured.
+- A real `USER_EMAIL` must be provided; no placeholder address is treated as the user's account.
+- Unknown privacy contacts are not guessed. They are marked for manual verification.
+- Review every generated letter, recipient, legal basis, and account identifier before sending.
 
-1. **Crée un compte GitHub** (gratuit) si tu n'en as pas : github.com
-2. **Crée un nouveau repo** (peut être privé) et mets-y tout ce dossier
-3. **Récupère une clé API Anthropic** sur console.anthropic.com
-   → Anthropic offre des crédits gratuits de démarrage aux nouveaux comptes
-4. **Ajoute la clé comme secret GitHub** :
-   Repo → Settings → Secrets and variables → Actions → New repository secret
-   Nom : `ANTHROPIC_API_KEY`
-5. **Ajoute tes transcripts** dans le dossier `sources/` (un fichier `.txt` par vidéo)
-6. **Lance-le manuellement une première fois** :
-   Onglet "Actions" du repo → "Agent de clipping autonome" → "Run workflow"
-7. Après ça, il tourne **tout seul** 2x/jour (8h et 20h UTC) et pousse les
-   résultats dans le dossier `output/` de ton repo.
+## Important legal and privacy limits
 
-## Où trouver tes résultats
+This is a drafting aid, not legal advice. GDPR Article 17 does not automatically require every organization to delete every record; exemptions and other legal bases may apply. The tool currently targets a limited list and does not verify the identity of the account holder or track whether a company has complied.
 
-Chaque passage génère deux fichiers dans `output/` :
-- `clips-<date>.json` — données structurées (si tu veux les brancher ailleurs)
-- `clips-<date>.md` — rapport lisible avec titres, hooks, hashtags prêts à copier
+Do not commit personal account data, exported inbox content, passwords, or private identifiers. Store any necessary values as GitHub Actions secrets. Do not enable automated sending unless the request has been reviewed and the recipient has been verified.
 
-## Pour avoir des timecodes réels (et la découpe 100% automatique)
+## Manual run
 
-Par défaut, un transcript brut (sans horodatage) donne seulement une **durée
-estimée** par clip — tu dois encore repérer le passage toi-même dans la vidéo.
+1. Open Actions → Privacy Request Drafting Assistant → Run workflow.
+2. Add only the secrets needed for the intended run: `GEMINI_API_KEY`, `USER_NAME`, and `USER_EMAIL`.
+3. Review `state/cleaning_report.json`.
+4. Send requests yourself after verifying the correct privacy contact, or separately enable the explicit sending gate only after review.
 
-Si ton transcript contient des timecodes au format `[MM:SS]` ou `[HH:MM:SS]`
-au début des lignes, l'agent les utilise pour donner un **timecode de début
-et de fin réel** pour chaque clip. Exemple de format attendu :
+SMTP secrets are optional and must never be placed in source files.
+
+## Monetization direction
+
+The realistic zero-upfront-cost offer is a **privacy request preparation service**: help a customer identify relevant services, prepare draft requests, and provide a follow-up tracker. The customer must review and send each request. Do not promise deletion, guaranteed legal outcomes, or automatic compliance.
+
+This repository currently has no payment checkout and no verified sales.
