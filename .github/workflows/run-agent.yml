@@ -1,42 +1,44 @@
-name: Autonomous Agent Workflow
+name: Privacy Request Drafting Assistant
 
 on:
-  workflow_dispatch:
-  schedule:
-    - cron: '0 0 * * *'
+  workflow_dispatch: # Manual only; external privacy requests require human review
 
 permissions:
   contents: write
 
 jobs:
-  run-agent:
+  prepare-drafts:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v5
         with:
-          python-version: '3.x'
+          python-version: '3.11'
 
-      - name: Install dependencies
-        run: |
-          pip install google-generativeai
+      - name: Install dependency
+        run: python -m pip install --upgrade pip && pip install google-generativeai
 
-      - name: Run Agent Script
+      - name: Generate draft requests
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          USER_NAME: ${{ secrets.USER_NAME }}
+          USER_EMAIL: ${{ secrets.USER_EMAIL }}
           SENDER_EMAIL: ${{ secrets.SENDER_EMAIL }}
           SENDER_PASSWORD: ${{ secrets.SENDER_PASSWORD }}
-        run: |
-          python agent.py
+          CONFIRM_SEND_REQUESTS: ${{ secrets.CONFIRM_SEND_REQUESTS }}
+        run: python agent.py
 
-      - name: Commit and push changes
+      - name: Save draft report
         run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
           git add state/
-          git commit -m "Update RGPD cleaning report" || exit 0
-          git push
+          if git diff --cached --quiet; then
+            echo "No report changes to commit."
+          else
+            git commit -m "Update privacy request draft report"
+            git push
+          fi
