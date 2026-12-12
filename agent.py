@@ -11,8 +11,8 @@ GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
 SENDER_EMAIL = os.environ.get("SENDER_EMAIL")
 SENDER_PASSWORD = os.environ.get("SENDER_PASSWORD")
 
-USER_NAME = "Haida Khalid"
-USER_EMAIL = SENDER_EMAIL or "utilisateur@example.com"
+USER_NAME = os.environ.get("USER_NAME", "[Votre nom]")
+USER_EMAIL = os.environ.get("USER_EMAIL", "[adresse e-mail du compte]")
 
 # Initialisation de l'API Gemini
 if GEMINI_API_KEY:
@@ -40,9 +40,8 @@ DPO_DIRECTORY = {
 def resolve_dpo_email(company_name):
     """Trouve automatiquement l'adresse DPO d'un service"""
     key = company_name.strip().lower()
-    if key in DPO_DIRECTORY:
-        return DPO_DIRECTORY[key]
-    return f"privacy@{key.replace(' ', '')}.com"
+    # Never guess a legal/privacy contact address: an incorrect recipient could expose personal data.
+    return DPO_DIRECTORY.get(key)
 
 def generate_rgpd_letter(company, user_name, user_email):
     """Génère la lettre légale via Gemini 3.6 Flash"""
@@ -73,8 +72,12 @@ def generate_rgpd_letter(company, user_name, user_email):
 
 def send_email(to_email, subject, body):
     """Expédie le courriel via SMTP Gmail"""
+    if os.environ.get("CONFIRM_SEND_REQUESTS") != "YES":
+        return False, "Envoi désactivé : relire et approuver chaque demande avant activation."
     if not SENDER_EMAIL or not SENDER_PASSWORD:
         return False, "Identifiants SMTP manquants (SENDER_EMAIL / SENDER_PASSWORD)"
+    if not USER_EMAIL or USER_EMAIL.startswith("["):
+        return False, "USER_EMAIL doit être configuré avec l'adresse liée au compte concerné."
 
     try:
         msg = MIMEText(body, "plain", "utf-8")
@@ -103,7 +106,7 @@ def main():
 
     for company in target_companies:
         dpo_email = resolve_dpo_email(company)
-        print(f"🔍 Traitement de {company} ({dpo_email})...")
+        print(f"🔍 Préparation de {company} ({dpo_email or 'destinataire à vérifier manuellement'})...")
 
         # 1. Génération de la lettre
         letter = generate_rgpd_letter(company, USER_NAME, USER_EMAIL)
@@ -111,6 +114,8 @@ def main():
         # 2. Tentative d'envoi SMTP
         if letter.startswith("Erreur de génération"):
             status = "Échec (Erreur IA)"
+        elif not dpo_email:
+            status = "Généré — destinataire non vérifié, envoi bloqué"
         else:
             subject = f"Demande d'effacement de données personnelles (Art. 17 RGPD) - {USER_NAME}"
             success, status_msg = send_email(dpo_email, subject, letter)
