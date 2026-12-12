@@ -1,237 +1,54 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Clean Footprint — Reprenez le contrôle de vos données</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-
-        :root {
-            --bg: #05070E;
-            --surface: rgba(255, 255, 255, 0.03);
-            --surface-border: rgba(255, 255, 255, 0.08);
-            --primary: #4F46E5;
-            --primary-glow: rgba(79, 70, 229, 0.4);
-            --accent-green: #10B981;
-            --text-main: #F9FAFB;
-            --text-muted: #9CA3AF;
-        }
-
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
-
-        body {
-            background-color: var(--bg);
-            color: var(--text-main);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 2rem 1rem;
-            background-image: 
-                radial-gradient(circle at 50% 0%, rgba(79, 70, 229, 0.15) 0%, transparent 50%),
-                radial-gradient(circle at 80% 100%, rgba(16, 185, 129, 0.08) 0%, transparent 40%);
-        }
-
-        .badge {
-            background: rgba(79, 70, 229, 0.1);
-            border: 1px solid rgba(79, 70, 229, 0.3);
-            color: #818CF8;
-            padding: 6px 16px;
-            border-radius: 30px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            margin-bottom: 1.5rem;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .badge-dot {
-            width: 6px;
-            height: 6px;
-            background: #818CF8;
-            border-radius: 50%;
-            box-shadow: 0 0 8px #818CF8;
-        }
-
-        h1 {
-            font-size: clamp(2rem, 5vw, 3.8rem);
-            font-weight: 800;
-            text-align: center;
-            letter-spacing: -0.03em;
-            line-height: 1.15;
-            max-width: 850px;
-            margin-bottom: 1.25rem;
-        }
-
-        h1 span {
-            background: linear-gradient(135deg, #FFF 30%, #818CF8 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        p.subtitle {
-            color: var(--text-muted);
-            font-size: 1.05rem;
-            text-align: center;
-            max-width: 600px;
-            margin-bottom: 2.5rem;
-            line-height: 1.6;
-        }
-
-        .app-card {
-            background: var(--surface);
-            border: 1px solid var(--surface-border);
-            backdrop-filter: blur(20px);
-            border-radius: 24px;
-            width: 100%;
-            max-width: 800px;
-            padding: 1.5rem;
-            box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.8);
-        }
-
-        .input-wrapper {
-            display: flex;
-            gap: 10px;
-            background: rgba(0, 0, 0, 0.4);
-            border: 1px solid var(--surface-border);
-            border-radius: 16px;
-            padding: 8px;
-            margin-bottom: 1.5rem;
-            flex-direction: row;
-        }
-
-        .input-wrapper input {
-            background: transparent;
-            border: none;
-            outline: none;
-            color: #FFF;
-            font-size: 0.95rem;
-            flex: 1;
-            padding: 8px 12px;
-            width: 100%;
-        }
-
-        .btn-cta {
-            background: var(--primary);
-            color: #FFF;
-            border: none;
-            padding: 0.85rem 1.5rem;
-            border-radius: 12px;
-            font-weight: 700;
-            font-size: 0.95rem;
-            cursor: pointer;
-            box-shadow: 0 4px 20px var(--primary-glow);
-            white-space: nowrap;
-            width: auto;
-        }
-
-        /* Correctif Mobile */
-        @media (max-width: 600px) {
-            .input-wrapper {
-                flex-direction: column;
-                gap: 8px;
-                background: transparent;
-                border: none;
-                padding: 0;
-            }
-
-            .input-wrapper input {
-                background: rgba(0, 0, 0, 0.4);
-                border: 1px solid var(--surface-border);
-                border-radius: 12px;
-                padding: 14px;
-            }
-
-            .btn-cta {
-                width: 100%;
-                padding: 14px;
-                text-align: center;
-            }
-        }
-
-        .results-list {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .result-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid var(--surface-border);
-            padding: 0.85rem 1.25rem;
-            border-radius: 12px;
-            gap: 10px;
-        }
-
-        .result-info h4 { font-size: 0.95rem; font-weight: 600; }
-        .result-info p { font-size: 0.8rem; color: var(--text-muted); word-break: break-all; }
-
-        .status-tag {
-            background: rgba(16, 185, 129, 0.1);
-            color: var(--accent-green);
-            border: 1px solid rgba(16, 185, 129, 0.3);
-            padding: 4px 10px;
-            border-radius: 20px;
-            font-size: 0.75rem;
-            font-weight: 600;
-            white-space: nowrap;
-        }
-
-        .trust-bar {
-            display: flex;
-            gap: 1.5rem;
-            margin-top: 2rem;
-            color: var(--text-muted);
-            font-size: 0.85rem;
-            flex-wrap: wrap;
-            justify-content: center;
-            text-align: center;
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Clean Footprint aide à préparer des brouillons de demandes relatives aux données personnelles. Vérification et envoi restent sous votre contrôle.">
+  <title>Clean Footprint — Préparer vos demandes de confidentialité</title>
+  <style>
+    :root{color-scheme:dark;--bg:#080d19;--panel:#111a2b;--line:#26344c;--text:#eef3ff;--muted:#aab7ce;--accent:#8b9cff;--green:#78dfb3}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#1d2850 0,transparent 45%),var(--bg);color:var(--text);font:16px/1.7 system-ui,-apple-system,Segoe UI,sans-serif}
+    main{width:min(900px,calc(100% - 32px));margin:64px auto}header{text-align:center;margin-bottom:32px}.tag{display:inline-block;border:1px solid #46558b;color:#c5ceff;border-radius:999px;padding:5px 14px;font-size:13px}
+    h1{font-size:clamp(2rem,6vw,3.7rem);line-height:1.12;margin:20px auto;max-width:760px}h1 span{color:var(--accent)}.lead{max-width:680px;margin:auto;color:var(--muted);font-size:1.1rem}
+    .panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px;margin:20px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.step{border:1px solid var(--line);border-radius:14px;padding:16px}.step strong{color:var(--green)}h2{margin-top:0}ul{padding-left:22px;color:var(--muted)}.notice{border-left:4px solid #e6b65c;padding:12px 16px;background:#2a2418;color:#f6e5c3;border-radius:8px}
+    a{color:#c5ceff}footer{color:var(--muted);font-size:13px;text-align:center;margin:30px 0}
+  </style>
 </head>
 <body>
-    <div class="badge">
-        <span class="badge-dot"></span>
-        <span>Conforme Art. 17 RGPD & Droit à l'oubli</span>
+<main>
+  <header>
+    <span class="tag">Assistant de préparation — contrôle humain</span>
+    <h1>Reprenez la main sur vos <span>données personnelles</span>.</h1>
+    <p class="lead">Clean Footprint aide à rédiger des brouillons de demandes de suppression. Vous vérifiez le destinataire, le contenu et la base juridique, puis vous décidez vous-même de l'envoi.</p>
+  </header>
+
+  <section class="panel">
+    <h2>Comment cela fonctionne</h2>
+    <div class="grid">
+      <div class="step"><strong>01 — Préparer</strong><p>Le script peut générer un brouillon de demande pour les services configurés dans le projet.</p></div>
+      <div class="step"><strong>02 — Vérifier</strong><p>Relisez le texte, confirmez l'adresse du compte et vérifiez le contact officiel du service.</p></div>
+      <div class="step"><strong>03 — Décider</strong><p>Vous envoyez la demande vous-même. L'envoi automatique est désactivé par défaut.</p></div>
     </div>
+  </section>
 
-    <h1>Effacez vos données personnelles <span>en un clic</span>.</h1>
-    <p class="subtitle">L'agent IA autonome qui retrouve vos comptes oubliés et envoie les demandes juridiques de suppression à votre place.</p>
+  <section class="panel">
+    <h2>Ce que le projet ne fait pas</h2>
+    <ul>
+      <li>Il ne découvre pas automatiquement tous vos comptes oubliés.</li>
+      <li>Il ne garantit pas qu'une entreprise supprimera vos données.</li>
+      <li>Il ne constitue pas un conseil juridique et ne remplace pas une demande adaptée à votre situation.</li>
+      <li>Il ne vérifie pas la conformité ni la réponse des entreprises.</li>
+    </ul>
+    <p class="notice"><strong>Important :</strong> le droit à l'effacement comporte des conditions et des exceptions. N'envoyez jamais de données personnelles à un destinataire dont l'identité n'a pas été vérifiée.</p>
+  </section>
 
-    <div class="app-card">
-        <div class="input-wrapper">
-            <input type="text" placeholder="Entrez le nom d'un service (ex: Canva, Pinterest)...">
-            <button class="btn-cta">Nettoyer maintenant ⚡</button>
-        </div>
+  <section class="panel">
+    <h2>Démo technique</h2>
+    <p>Le code et les instructions d'exécution sont disponibles dans le dépôt GitHub. Cette page est une présentation statique : elle ne traite aucun formulaire et n'envoie aucun message.</p>
+    <p><a href="https://github.com/haidakhalid78-glitch/clean-digital-footprint">Consulter le code source et les instructions</a></p>
+  </section>
 
-        <div class="results-list">
-            <div class="result-item">
-                <div class="result-info">
-                    <h4>Canva Inc.</h4>
-                    <p>privacy@canva.com</p>
-                </div>
-                <span class="status-tag">Lettre Art. 17 Générée</span>
-            </div>
-            <div class="result-item">
-                <div class="result-info">
-                    <h4>Pinterest Europe</h4>
-                    <p>privacy-eu@pinterest.com</p>
-                </div>
-                <span class="status-tag">Lettre Art. 17 Générée</span>
-            </div>
-        </div>
-    </div>
-
-    <div class="trust-bar">
-        <div>🔒 100% Chiffré</div>
-        <div>⚡ Exécution GitHub Actions (0 DH)</div>
-        <div>🛡️ Sans stockage de données</div>
-    </div>
+  <footer>Clean Footprint · Outil expérimental · Aucune suppression de données n'est garantie.</footer>
+</main>
 </body>
 </html>
